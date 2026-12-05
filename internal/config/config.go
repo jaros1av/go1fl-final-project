@@ -3,19 +3,21 @@ package config
 import "os"
 
 type Config struct {
-	Port string
+	Port   string
+	DBFile string
 }
 
 func Load() Config {
 	return Config{
-		Port: getEnv("TODO_PORT", "7540"),
+		Port:   getEnv("TODO_PORT", "7540"),
+		DBFile: getEnv("TODO_DBFILE", "scheduler.db"),
 	}
 }
 
-func getEnv(key, defPort string) string {
-	if port := os.Getenv(key); port != "" {
-		return port
+func getEnv(key, defVal string) string {
+	if val := os.Getenv(key); val != "" {
+		return val
 	}
 
-	return defPort
+	return defVal
 }

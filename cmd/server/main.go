@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/jaros1av/final-project/internal/config"
+	"github.com/jaros1av/final-project/internal/db"
 	"github.com/jaros1av/final-project/internal/server"
 	"github.com/joho/godotenv"
 )
@@ -16,7 +17,11 @@ func main() {
 		logger.Println("env file not found")
 	}
 
-	conf := config.Load()
+	conf := config.Load() //читаем из .env
+
+	if err := db.Init(conf.DBFile); err != nil {
+		logger.Fatalf("db init: %v", err)
+	}
 
 	srv := server.InitServer(logger, conf)
 
