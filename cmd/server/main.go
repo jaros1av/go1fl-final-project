@@ -1,0 +1,27 @@
+package main
+
+import (
+	"log"
+	"os"
+
+	"github.com/jaros1av/final-project/internal/config"
+	"github.com/jaros1av/final-project/internal/server"
+	"github.com/joho/godotenv"
+)
+
+func main() {
+	logger := log.New(os.Stdout, "", log.LstdFlags|log.Lshortfile)
+
+	if err := godotenv.Load(); err != nil {
+		logger.Println("env file not found")
+	}
+
+	conf := config.Load()
+
+	srv := server.InitServer(logger, conf)
+
+	logger.Printf("starting server on :%s", conf.Port)
+	if err := srv.Http.ListenAndServe(); err != nil {
+		logger.Fatalf("failed start server: %v", err)
+	}
+}
