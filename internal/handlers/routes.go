@@ -8,5 +8,6 @@ import (
 
 func RegisterRoutes(r chi.Router) {
 	r.Get("/api/nextdate", NextDateHandler)
+	r.Post("/api/task", AddTaskHandler)
 	r.Handle("/*", http.FileServer(http.Dir("./web")))
 }
