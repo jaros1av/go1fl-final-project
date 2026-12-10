@@ -2,6 +2,10 @@ package db
 
 import (
 	"database/sql"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
 )
 
 type Task struct {
@@ -13,7 +17,7 @@ type Task struct {
 }
 
 func AddTask(task *Task) (int64, error) {
-	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (:date, :title, :comment, :repeat)`
+	query := "INSERT INTO scheduler (date, title, comment, repeat) VALUES (:date, :title, :comment, :repeat)"
 	res, err := db.Exec(
 		query,
 		sql.Named("date", task.Date),
@@ -34,11 +38,26 @@ func AddTask(task *Task) (int64, error) {
 	return id, nil
 }
 
-func Tasks(limit int) ([]*Task, error) {
-	rows, err := db.Query(
-		`SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date LIMIT ?`,
-		limit,
-	)
+func Tasks(limit int, search string) ([]*Task, error) {
+	search = strings.TrimSpace(search)
+	var where string
+	var args []any
+
+	if search != "" {
+		if date, err := time.Parse("02.01.2006", search); err == nil {
+			where = ` WHERE date = ?`
+			args = append(args, date.Format("20060102"))
+		} else {
+			where = ` WHERE title LIKE ? OR comment LIKE ?`
+			like := "%" + search + "%"
+			args = append(args, like, like)
+		}
+	}
+
+	args = append(args, limit)
+	query := "SELECT id, date, title, comment, repeat FROM scheduler" + where + " ORDER BY date LIMIT ?"
+
+	rows, err := db.Query(query, args...)
 
 	if err != nil {
 		return nil, err
@@ -62,4 +81,56 @@ func Tasks(limit int) ([]*Task, error) {
 	}
 
 	return tasks, nil
+}
+
+func GetTask(id string) (*Task, error) {
+	var task Task
+	err := db.QueryRow(
+		"SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?",
+		id,
+	).Scan(
+		&task.ID,
+		&task.Date,
+		&task.Title,
+		&task.Comment,
+		&task.Repeat,
+	)
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, fmt.Errorf("task %q not found", id)
+		}
+
+		return nil, err
+	}
+
+	return &task, nil
+}
+
+func UpdateTask(task *Task) error {
+	query := "UPDATE scheduler SET date = :date, title = :title, comment = :comment, repeat = :repeat WHERE id = :id"
+
+	res, err := db.Exec(query,
+		sql.Named("date", task.Date),
+		sql.Named("title", task.Title),
+		sql.Named("comment", task.Comment),
+		sql.Named("repeat", task.Repeat),
+		sql.Named("id", task.ID),
+	)
+
+	if err != nil {
+		return err
+	}
+
+	count, err := res.RowsAffected()
+
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return fmt.Errorf("something wrong, task %q not found", task.ID)
+	}
+
+	return nil
 }

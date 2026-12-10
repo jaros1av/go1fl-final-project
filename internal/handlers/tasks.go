@@ -14,7 +14,9 @@ type TasksResp struct {
 }
 
 func TasksHandler(w http.ResponseWriter, r *http.Request) {
-	tasks, err := db.Tasks(MaxRows)
+	search := r.FormValue("search")
+
+	tasks, err := db.Tasks(MaxRows, search)
 	if err != nil {
 		api.WriteJson(w, map[string]string{"error": err.Error()})
 		return
