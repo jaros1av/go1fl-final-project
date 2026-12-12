@@ -12,7 +12,7 @@ func Load() Config {
 	return Config{
 		Port:     getEnv("TODO_PORT", "7540"),
 		DBFile:   getEnv("TODO_DBFILE", "scheduler.db"),
-		Password: getEnv("TODO_PASSWORD", "final_test_2027"),
+		Password: getEnv("TODO_PASSWORD", ""),
 	}
 }
 
