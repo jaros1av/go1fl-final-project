@@ -45,10 +45,10 @@ func Tasks(limit int, search string) ([]*Task, error) {
 
 	if search != "" {
 		if date, err := time.Parse("02.01.2006", search); err == nil {
-			where = ` WHERE date = ?`
+			where = " WHERE date = ?"
 			args = append(args, date.Format("20060102"))
 		} else {
-			where = ` WHERE title LIKE ? OR comment LIKE ?`
+			where = " WHERE title LIKE ? OR comment LIKE ?"
 			like := "%" + search + "%"
 			args = append(args, like, like)
 		}
@@ -130,6 +130,51 @@ func UpdateTask(task *Task) error {
 
 	if count == 0 {
 		return fmt.Errorf("something wrong, task %q not found", task.ID)
+	}
+
+	return nil
+}
+
+func DeleteTask(id string) error {
+	res, err := db.Exec("DELETE FROM scheduler WHERE id = ?", id)
+
+	if err != nil {
+		return err
+	}
+
+	count, err := res.RowsAffected()
+
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return fmt.Errorf("something wrong, task %q not found", id)
+	}
+
+	return nil
+}
+
+func UpdateDate(next string, id string) error {
+	query := "UPDATE scheduler SET date = :next WHERE id = :id"
+
+	res, err := db.Exec(query,
+		sql.Named("next", next),
+		sql.Named("id", id),
+	)
+
+	if err != nil {
+		return err
+	}
+
+	count, err := res.RowsAffected()
+
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return fmt.Errorf("something wrong, task %q not found", id)
 	}
 
 	return nil
