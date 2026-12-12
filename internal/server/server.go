@@ -22,7 +22,7 @@ func InitServer(logger *log.Logger, conf config.Config) *Server {
 	router.Use(middleware.Recoverer)
 	router.Use(middleware.Timeout(30 * time.Second))
 
-	handlers.RegisterRoutes(router)
+	handlers.RegisterRoutes(router, conf)
 
 	server := &http.Server{
 		Addr:         ":" + conf.Port,

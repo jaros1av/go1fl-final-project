@@ -13,12 +13,12 @@ func AddTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		api.WriteJson(w, map[string]string{"error": "unserialize task" + err.Error()})
+		api.WriteJson(w, map[string]string{"error": "ошибка обработки задачи" + err.Error()})
 		return
 	}
 
 	if task.Title == "" {
-		api.WriteJson(w, map[string]string{"error": "title must be set"})
+		api.WriteJson(w, map[string]string{"error": "заголовок должен быть установлен"})
 		return
 	}
 
