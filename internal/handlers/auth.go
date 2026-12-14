@@ -17,23 +17,23 @@ func SigninHandler(conf config.Config) http.HandlerFunc {
 		var req signinRequest
 
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			api.WriteJson(w, map[string]string{"error": "ошибка обработки запроса"})
+			api.WriteJson(w, http.StatusBadRequest, map[string]string{"error": "ошибка обработки запроса"})
 			return
 		}
 
 		if req.Password != conf.Password {
-			api.WriteJson(w, map[string]string{"error": "неверный пароль"})
+			api.WriteJson(w, http.StatusBadRequest, map[string]string{"error": "неверный пароль"})
 			return
 		}
 
 		token, err := api.GenerateToken(conf.Password)
 
 		if err != nil {
-			api.WriteJson(w, map[string]string{"error": err.Error()})
+			api.WriteJson(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 			return
 		}
 
-		api.WriteJson(w, map[string]string{"token": token})
+		api.WriteJson(w, http.StatusOK, map[string]string{"token": token})
 	}
 }
 

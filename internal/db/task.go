@@ -8,6 +8,8 @@ import (
 	"time"
 )
 
+var TaskNotFound = errors.New("task not found")
+
 type Task struct {
 	ID      string `json:"id"`
 	Date    string `json:"date"`
@@ -98,7 +100,7 @@ func GetTask(id string) (*Task, error) {
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, fmt.Errorf("task %q not found", id)
+			return nil, fmt.Errorf("task %q: %w", id, TaskNotFound)
 		}
 
 		return nil, err
@@ -129,7 +131,7 @@ func UpdateTask(task *Task) error {
 	}
 
 	if count == 0 {
-		return fmt.Errorf("something wrong, task %q not found", task.ID)
+		return fmt.Errorf("update task %q: %w", task.ID, TaskNotFound)
 	}
 
 	return nil
@@ -149,7 +151,7 @@ func DeleteTask(id string) error {
 	}
 
 	if count == 0 {
-		return fmt.Errorf("something wrong, task %q not found", id)
+		return fmt.Errorf("delete task %q: %w", id, TaskNotFound)
 	}
 
 	return nil
@@ -174,7 +176,7 @@ func UpdateDate(next string, id string) error {
 	}
 
 	if count == 0 {
-		return fmt.Errorf("something wrong, task %q not found", id)
+		return fmt.Errorf("update date task %q: %w", id, TaskNotFound)
 	}
 
 	return nil

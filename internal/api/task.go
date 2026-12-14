@@ -20,14 +20,15 @@ func CheckDate(task *db.Task) error {
 	}
 
 	var nextDate string
+	if task.Repeat != "" {
+		nextDate, err = NextDate(now, task.Date, task.Repeat)
+		if err != nil {
+			return err
+		}
+	}
 
 	if afterNow(now, t) {
 		if task.Repeat != "" {
-			nextDate, err = NextDate(now, task.Date, task.Repeat)
-			if err != nil {
-				return err
-			}
-
 			task.Date = nextDate
 		} else {
 			task.Date = now.Format(DateFormat)

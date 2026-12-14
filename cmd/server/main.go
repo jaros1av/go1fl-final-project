@@ -23,6 +23,12 @@ func main() {
 		logger.Fatalf("db init: %v", err)
 	}
 
+	defer func() {
+		if err := db.Close(); err != nil {
+			logger.Printf("db close: %v", err)
+		}
+	}()
+
 	srv := server.InitServer(logger, conf)
 
 	logger.Printf("starting server on :%s", conf.Port)
